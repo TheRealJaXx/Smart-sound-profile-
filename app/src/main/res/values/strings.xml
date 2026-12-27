@@ -30,4 +30,7 @@
     <string name="dnd_missing_toast">Grant Do Not Disturb access in SoundDeck for full Off mode</string>
     <string name="add_widget_button">Add Widget to Home</string>
     <string name="widget_pin_unsupported">Long-press your home screen, open Widgets, and drag SoundDeck onto a page.</string>
+    <string name="nav_schedule">Schedule</string>
+    <string name="schedule_empty_title">Automate your sound profiles</string>
+    <string name="schedule_empty_body">Switch automatically between Loud, Mid, Soft, Vibrate, and Off on your schedule. Alarms always stay untouched.</string>
 </resources>

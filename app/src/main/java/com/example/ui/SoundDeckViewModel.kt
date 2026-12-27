@@ -14,6 +14,9 @@ import com.example.audio.SoundDeckSettings
 import com.example.audio.SoundProfile
 import com.example.audio.SoundProfileRepository
 import com.example.audio.WidgetThemeMode
+import com.example.scheduler.SoundSchedule
+import com.example.scheduler.SoundScheduleManager
+import com.example.scheduler.SoundScheduleRepository
 import com.example.widget.SoundDeckCompactWidgetProvider
 import com.example.widget.SoundDeckWidgetProvider
 import com.example.widget.SoundDeckWidgetUpdater
@@ -36,7 +39,11 @@ data class SoundDeckUiState(
     val liveVolume: LiveVolumeState = LiveVolumeState(),
     val detectedProfile: SoundProfile = SoundProfile.MID,
     val previewStyle: WidgetPreviewStyle = WidgetPreviewStyle.BAR,
+    val schedules: List<SoundSchedule> = emptyList(),
+    val canScheduleExactAlarms: Boolean = true,
 ) {
+    val nextUpcomingSchedule: Pair<SoundSchedule, Long>?
+        get() = SoundScheduleManager.findNextUpcoming(schedules)
     val activePreset: ProfilePreset
         get() = settings.presetFor(detectedProfile)
 
@@ -64,6 +71,7 @@ sealed interface SoundDeckEvent {
 class SoundDeckViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repo = SoundProfileRepository.getInstance(application)
+    private val scheduleRepo = SoundScheduleRepository.getInstance(application)
     private val controller = SoundController(application)
 
     private val _uiState = MutableStateFlow(buildUiState())
@@ -85,10 +93,21 @@ class SoundDeckViewModel(application: Application) : AndroidViewModel(applicatio
                 }
             }
         }
+        viewModelScope.launch {
+            scheduleRepo.schedules.collect { schedules ->
+                _uiState.update { current ->
+                    current.copy(
+                        schedules = schedules,
+                        canScheduleExactAlarms = SoundScheduleManager.canScheduleExactAlarms(getApplication()),
+                    )
+                }
+            }
+        }
     }
 
     fun refreshFromSystem() {
         repo.refreshFlow()
+        scheduleRepo.refreshFlow()
         val settings = repo.getSettingsSnapshot()
         val live = controller.readLiveVolumeState()
         _uiState.update { current ->
@@ -96,6 +115,8 @@ class SoundDeckViewModel(application: Application) : AndroidViewModel(applicatio
                 settings = settings,
                 liveVolume = live,
                 detectedProfile = controller.detectMatchingProfile(live, settings),
+                schedules = scheduleRepo.getAllSnapshot(),
+                canScheduleExactAlarms = SoundScheduleManager.canScheduleExactAlarms(getApplication()),
             )
         }
     }
@@ -213,6 +234,27 @@ class SoundDeckViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun saveSchedule(schedule: SoundSchedule) {
+        scheduleRepo.upsert(schedule)
+        SoundScheduleManager.scheduleNext(getApplication(), schedule)
+        _events.tryEmit(SoundDeckEvent.ShowMessage("Scheduled ${schedule.profile.displayLabel}"))
+    }
+
+    fun toggleSchedule(scheduleId: String, enabled: Boolean) {
+        val updated = scheduleRepo.setEnabled(scheduleId, enabled) ?: return
+        if (enabled) {
+            SoundScheduleManager.scheduleNext(getApplication(), updated)
+        } else {
+            SoundScheduleManager.cancel(getApplication(), scheduleId)
+        }
+    }
+
+    fun deleteSchedule(scheduleId: String) {
+        SoundScheduleManager.cancel(getApplication(), scheduleId)
+        scheduleRepo.delete(scheduleId)
+        _events.tryEmit(SoundDeckEvent.ShowMessage("Schedule removed"))
+    }
+
     private fun syncLiveAndWidgets() {
         val live = controller.readLiveVolumeState()
         val settings = repo.getSettingsSnapshot()
@@ -232,6 +274,8 @@ class SoundDeckViewModel(application: Application) : AndroidViewModel(applicatio
             settings = settings,
             liveVolume = live,
             detectedProfile = controller.detectMatchingProfile(live, settings),
+            schedules = scheduleRepo.getAllSnapshot(),
+            canScheduleExactAlarms = SoundScheduleManager.canScheduleExactAlarms(getApplication()),
         )
     }
 }

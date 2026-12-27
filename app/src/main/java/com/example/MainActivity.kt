@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -22,8 +23,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +57,7 @@ import com.example.ui.SoundDeckEvent
 import com.example.ui.SoundDeckViewModel
 import com.example.ui.screens.ConsoleScreen
 import com.example.ui.screens.CustomizeScreen
+import com.example.ui.screens.ScheduleScreen
 import com.example.ui.theme.SoundDeckTheme
 import com.example.widget.SoundDeckWidgetUpdater
 
@@ -68,6 +72,12 @@ private enum class SoundDeckDestination(
         selectedIcon = Icons.Rounded.GraphicEq,
         unselectedIcon = Icons.Rounded.GraphicEq,
         testTag = "nav_console",
+    ),
+    SCHEDULE(
+        label = "Schedule",
+        selectedIcon = Icons.Rounded.Schedule,
+        unselectedIcon = Icons.Outlined.Schedule,
+        testTag = "nav_schedule",
     ),
     CUSTOMIZE(
         label = "Customize",
@@ -99,6 +109,7 @@ class MainActivity : ComponentActivity() {
                     viewModel = viewModel,
                     isDark = isDark,
                     onOpenDndSettings = { openNotificationPolicySettings() },
+                    onOpenExactAlarmSettings = { openExactAlarmSettings() },
                 )
             }
         }
@@ -137,6 +148,15 @@ class MainActivity : ComponentActivity() {
         }
         runCatching { startActivity(intent) }
     }
+
+    private fun openExactAlarmSettings() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                data = Uri.parse("package:$packageName")
+            }
+            runCatching { startActivity(intent) }
+        }
+    }
 }
 
 @Composable
@@ -144,6 +164,7 @@ private fun SoundDeckApp(
     viewModel: SoundDeckViewModel,
     isDark: Boolean,
     onOpenDndSettings: () -> Unit,
+    onOpenExactAlarmSettings: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -246,6 +267,15 @@ private fun SoundDeckApp(
                             onPreviewStyleChange = viewModel::setPreviewStyle,
                             onPinWidget = { viewModel.requestPinWidget(uiState.previewStyle) },
                             onGrantDndAccess = onOpenDndSettings,
+                        )
+
+                        SoundDeckDestination.SCHEDULE -> ScheduleScreen(
+                            uiState = uiState,
+                            isDark = isDark,
+                            onSaveSchedule = viewModel::saveSchedule,
+                            onToggleSchedule = viewModel::toggleSchedule,
+                            onDeleteSchedule = viewModel::deleteSchedule,
+                            onOpenExactAlarmSettings = onOpenExactAlarmSettings,
                         )
 
                         SoundDeckDestination.CUSTOMIZE -> CustomizeScreen(
