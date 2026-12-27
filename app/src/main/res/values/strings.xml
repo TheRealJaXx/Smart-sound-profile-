@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">SoundDeck</string>
+
+    <!-- Widget names & descriptions -->
+    <string name="widget_bar_name">SoundDeck Bar</string>
+    <string name="widget_bar_description">One-tap horizontal bar for Loud, Mid, Soft, Vibrate, and Off sound profiles. Alarms stay untouched.</string>
+    <string name="widget_compact_name">SoundDeck Deck</string>
+    <string name="widget_compact_description">Compact deck showing your active profile and live volume status with quick profile toggles. Alarms stay untouched.</string>
+
+    <!-- Profile labels -->
+    <string name="profile_loud">Loud</string>
+    <string name="profile_mid">Mid</string>
+    <string name="profile_soft">Soft</string>
+    <string name="profile_vibrate">Vibe</string>
+    <string name="profile_vibrate_full">Vibrate</string>
+    <string name="profile_off">Off</string>
+
+    <!-- App UI labels -->
+    <string name="nav_console">Console</string>
+    <string name="nav_customize">Customize</string>
+    <string name="alarms_protected_label">Alarms protected</string>
+    <string name="channel_ring">Ringer</string>
+    <string name="channel_notification">Notifications</string>
+    <string name="channel_media">Media</string>
+    <string name="channel_alarm">Alarms</string>
+    <string name="dnd_needed_title">Allow silent mode control</string>
+    <string name="dnd_needed_body">Grant Do Not Disturb access so SoundDeck can switch cleanly to Off and back to sound.</string>
+    <string name="dnd_grant_button">Grant Access</string>
+    <string name="dnd_granted_label">Granted</string>
+    <string name="dnd_missing_toast">Grant Do Not Disturb access in SoundDeck for full Off mode</string>
+    <string name="add_widget_button">Add Widget to Home</string>
+    <string name="widget_pin_unsupported">Long-press your home screen, open Widgets, and drag SoundDeck onto a page.</string>
+</resources>

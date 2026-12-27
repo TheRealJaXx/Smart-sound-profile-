@@ -1,0 +1,6 @@
+{
+  "name": "SoundDeck",
+  "description": "Quick sound profile widget and console for Loud, Mid, Soft, Vibrate, and Off controls over ringers, notifications, and media — alarms stay untouched.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
